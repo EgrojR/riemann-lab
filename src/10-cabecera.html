@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de sumas de Riemann · uso interno</title>
+<meta name="description" content="Laboratorio personal para estudiar sumas de Riemann y la integral definida por definición: motor exacto, derivación paso a paso, banco de problemas y modo exposición.">
+<style>
+:root{
+  --verde:#006747; --verde-osc:#004632; --verde-claro:#c8e6d2; --verde-medio:#78b48c;
+  --azul:#00549f; --azul-claro:#d6e7f7; --azul-osc:#003463;
+  --rojo:#a01e28; --rojo-claro:#f8dee0; --ocre:#c49628; --ocre-claro:#f8eed2;
+  --morado:#5b3a8e; --morado-claro:#e7dcf6;
+  --bg:#ffffff; --bg2:#f5f7f6; --bg3:#eceff0; --txt:#1e1e1e; --txt2:#555c5a;
+  --linea:#d5dbd8; --sombra:0 1px 3px rgba(0,0,0,.10),0 6px 18px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+html[data-tema="oscuro"]{
+  --verde:#3fae82; --verde-osc:#7fd0aa; --verde-claro:#183a2c; --verde-medio:#2c6b4e;
+  --azul:#67aef0; --azul-claro:#12293f; --azul-osc:#9ecbf5;
+  --rojo:#e8737f; --rojo-claro:#3a1a1e; --ocre:#e0b955; --ocre-claro:#3a3018;
+  --morado:#b79ae8; --morado-claro:#241a33;
+  --bg:#14181a; --bg2:#1c2124; --bg3:#252b2f; --txt:#e8ecea; --txt2:#a3adaa;
+  --linea:#333b3e; --sombra:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+header{background:var(--verde-osc);color:#fff;padding:12px 18px;display:flex;
+  align-items:center;gap:14px;flex-wrap:wrap}
+html[data-tema="oscuro"] header{background:#0d211a}
+header h1{font-size:1.02rem;margin:0;font-weight:600;letter-spacing:.2px}
+header .sub{font-size:.76rem;opacity:.85;margin:0}
+header .marca{width:38px;height:38px;border:2px solid rgba(255,255,255,.55);
+  border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.66rem;flex:none}
+header .spacer{flex:1}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{background:var(--bg3);border:1px solid var(--linea);border-radius:7px;
+  padding:6px 12px;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--verde-claro);border-color:var(--verde)}
+.btn.pri{background:var(--verde);border-color:var(--verde);color:#fff}
+html[data-tema="oscuro"] .btn.pri{color:#0d211a}
+.btn.pri:hover{background:var(--verde-osc)}
+.btn.sec{background:var(--morado);border-color:var(--morado);color:#fff}
+html[data-tema="oscuro"] .btn.sec{color:#1a1226}
+.btn-cab{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;
+  border-radius:7px;padding:5px 10px;cursor:pointer;font-size:.8rem}
+.btn-cab:hover{background:rgba(255,255,255,.12)}
+
+nav.tabs{display:flex;gap:2px;background:var(--bg2);border-bottom:1px solid var(--linea);
+  padding:0 12px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;
+  padding:11px 15px;cursor:pointer;color:var(--txt2);font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--verde-osc);border-bottom-color:var(--verde);font-weight:600}
+html[data-tema="oscuro"] nav.tabs button[aria-selected="true"]{color:var(--verde-osc)}
+.panel{display:none;padding:16px}
+.panel.on{display:block}
+
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+.card{background:var(--bg2);border:1px solid var(--linea);border-radius:10px;
+  padding:14px;box-shadow:var(--sombra);margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:.8rem;text-transform:uppercase;letter-spacing:.7px;
+  color:var(--verde-osc);font-weight:700}
+html[data-tema="oscuro"] .card h2{color:var(--verde)}
+.card h3{margin:14px 0 6px;font-size:.95rem;color:var(--verde-osc)}
+html[data-tema="oscuro"] .card h3{color:var(--verde)}
+
+label.fld{display:block;margin:9px 0}
+label.fld > span{display:block;font-size:.74rem;color:var(--txt2);margin-bottom:3px;
+  text-transform:uppercase;letter-spacing:.4px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:7px 9px;
+  border:1px solid var(--linea);border-radius:6px;background:var(--bg)}
+input[type=text],textarea{font-family:var(--mono);font-size:.9rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);outline-offset:-1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+input[type=range]{width:100%;accent-color:var(--verde)}
+.chk{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:.9rem;cursor:pointer}
+.chk input{accent-color:var(--verde);width:16px;height:16px;flex:none}
+.presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.presets button{font-size:.77rem;padding:3px 8px;background:var(--bg3);
+  border:1px solid var(--linea);border-radius:20px;cursor:pointer;font-family:var(--mono)}
+.presets button:hover{background:var(--verde-claro);border-color:var(--verde)}
+.presets button.nm{border-color:var(--ocre);background:var(--ocre-claro)}
+
+.lienzo-wrap{background:var(--bg);border:1px solid var(--linea);border-radius:10px;
+  overflow:hidden;box-shadow:var(--sombra)}
+canvas{display:block;width:100%}
+
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:12px}
+.res .v{background:var(--bg2);border:1px solid var(--linea);border-left:4px solid var(--verde);
+  border-radius:8px;padding:9px 11px}
+.res .v .k{font-size:.7rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px}
+.res .v .n{font-family:var(--mono);font-size:1rem;font-weight:600;margin-top:2px;overflow-wrap:anywhere}
+.res .v .x{font-size:.8rem;color:var(--txt2);margin-top:2px}
+.res .v.L{border-left-color:var(--verde-medio)}
+.res .v.U{border-left-color:var(--verde-osc)}
+.res .v.R{border-left-color:var(--azul)}
+.res .v.I{border-left-color:var(--ocre)}
+.res .v.E{border-left-color:var(--rojo)}
+.res .v.X{border-left-color:var(--morado)}
+
+.aviso{border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.88rem;
+  border:1px solid var(--ocre);background:var(--ocre-claro);color:var(--txt)}
+.aviso.err{border-color:var(--rojo);background:var(--rojo-claro)}
+.aviso.ok{border-color:var(--verde);background:var(--verde-claro)}
+.aviso.info{border-color:var(--morado);background:var(--morado-claro)}
+.aviso b{color:var(--verde-osc)}
+html[data-tema="oscuro"] .aviso b{color:var(--verde)}
+
+table{width:100%;border-collapse:collapse;font-size:.84rem;font-family:var(--mono)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--linea);text-align:right}
+th{background:var(--verde-osc);color:#fff;font-weight:600;position:sticky;top:0;
+  font-family:"Segoe UI",system-ui,sans-serif;font-size:.76rem}
+html[data-tema="oscuro"] th{background:#0d211a;color:var(--txt)}
+th:first-child,td:first-child{text-align:center}
+tbody tr:nth-child(even){background:var(--bg2)}
+tbody tr.crit{background:var(--rojo-claro)}
+.tabla-scroll{max-height:380px;overflow:auto;border:1px solid var(--linea);border-radius:8px}
+.tabla-scroll.alta{max-height:620px}
+
+details{border:1px solid var(--linea);border-radius:8px;padding:8px 12px;margin-top:12px;background:var(--bg2)}
+summary{cursor:pointer;font-weight:600;color:var(--verde-osc);font-size:.9rem}
+html[data-tema="oscuro"] summary{color:var(--verde)}
+
+.prosa{max-width:80ch}
+.prosa p{margin:.7em 0}
+.prosa ul,.prosa ol{margin:.6em 0;padding-left:1.4em}
+.prosa li{margin:.3em 0}
+.mat{font-family:var(--mono);background:var(--bg3);padding:1px 5px;border-radius:4px;font-size:.92em}
+.formula{background:var(--bg2);border-left:4px solid var(--verde);padding:10px 14px;
+  margin:12px 0;font-size:1rem;line-height:2.1;overflow-x:auto;border-radius:0 8px 8px 0}
+.badge{display:inline-block;background:var(--verde);color:#fff;border-radius:20px;
+  padding:1px 10px;font-size:.74rem;font-weight:600;margin-right:6px}
+html[data-tema="oscuro"] .badge{color:#0d211a}
+.badge.m{background:var(--morado)}
+.badge.r{background:var(--rojo)}
+.badge.o{background:var(--ocre);color:#3a3018}
+footer{padding:18px;text-align:center;font-size:.77rem;color:var(--txt2);
+  border-top:1px solid var(--linea);margin-top:20px}
+.leyenda{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;margin-top:10px;color:var(--txt2)}
+.leyenda i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+
+/* ---- matematicas ---- */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .16em;line-height:1.15}
+.fr>span:first-child{border-bottom:1.2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:.05em .3em 0}
+.sig{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+  font-size:.95em;line-height:1;margin:0 .15em}
+.sig .sim{font-size:1.5em;line-height:1}
+.sig .sup,.sig .inf{font-size:.62em;line-height:1.1}
+.exp{font-family:"Segoe UI",system-ui,sans-serif;font-size:1rem}
+.exp sup{font-size:.72em}
+
+/* ---- derivacion paso a paso ---- */
+.paso{border:1px solid var(--linea);border-left:4px solid var(--verde);border-radius:0 10px 10px 0;
+  background:var(--bg2);padding:12px 16px;margin:14px 0}
+.paso > h3{margin:0 0 8px;font-size:.95rem;color:var(--verde-osc);
+  display:flex;align-items:center;gap:8px}
+html[data-tema="oscuro"] .paso > h3{color:var(--verde)}
+.paso .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+  background:var(--verde);color:#fff;font-size:.78rem;font-weight:700;flex:none}
+html[data-tema="oscuro"] .paso .num{color:#0d211a}
+.paso.alerta{border-left-color:var(--rojo)}
+.paso.alerta > h3{color:var(--rojo)}
+.paso.alerta .num{background:var(--rojo);color:#fff}
+.paso.remate{border-left-color:var(--ocre)}
+.paso p{margin:.55em 0}
+.dest{background:var(--verde-claro);border:1px solid var(--verde);border-radius:8px;
+  padding:12px 14px;margin:10px 0;font-size:1.04rem;line-height:2.2}
+
+/* ---- banco ---- */
+.item{border:1px solid var(--linea);border-radius:10px;margin-bottom:10px;overflow:hidden;background:var(--bg2)}
+.item > .cab{background:var(--bg3);padding:8px 12px;display:flex;gap:10px;align-items:center;
+  flex-wrap:wrap;border-bottom:1px solid var(--linea)}
+.item > .cab .tit{font-weight:600;flex:1;min-width:200px}
+.item > .cuerpo{padding:10px 13px;font-size:.92rem}
+.item .acc{display:flex;gap:6px;flex-wrap:wrap}
+.item .acc button{font-size:.78rem;padding:3px 10px;border-radius:20px;border:1px solid var(--linea);
+  background:var(--bg);cursor:pointer}
+.item .acc button:hover{background:var(--verde-claro);border-color:var(--verde)}
+.marcaest{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--txt2)}
+
+/* ---- exposicion ---- */
+#slides{position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;
+  flex-direction:column;padding:0}
+#slides .lam{flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:3vh 6vw;overflow:auto}
+#slides h2{font-size:clamp(1.5rem,3.6vw,2.9rem);margin:0 0 .5em;color:var(--verde-osc);line-height:1.15}
+html[data-tema="oscuro"] #slides h2{color:var(--verde)}
+#slides h3{font-size:clamp(1rem,1.9vw,1.5rem);margin:.2em 0 .6em;color:var(--txt2);font-weight:500}
+#slides p,#slides li{font-size:clamp(.95rem,1.5vw,1.35rem);line-height:1.5}
+#slides ul{padding-left:1.2em}
+#slides li{margin:.45em 0}
+#slides .barra{display:flex;align-items:center;gap:12px;padding:8px 16px;
+  border-top:1px solid var(--linea);background:var(--bg2);font-size:.82rem;color:var(--txt2)}
+#slides .barra .spacer{flex:1}
+#slides .lienzo-wrap{max-width:min(900px,88vw);margin:0 auto;width:100%}
+#slides .dosCol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw;align-items:center}
+@media(max-width:820px){#slides .dosCol{grid-template-columns:1fr}}
+#slides .pie{font-size:clamp(.8rem,1.1vw,1rem);color:var(--txt2);margin-top:1em}
+.progreso{height:3px;background:var(--verde);transition:width .2s}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">LAB</div>
+  <div>
+    <h1>Laboratorio de sumas de Riemann e integral definida</h1>
+    <p class="sub">Uso interno · preparación del Taller 1 de Cálculo II y de la comunicación breve del 12.° SEAC</p>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn-cab" id="btnExpo" type="button">▣ Exposición</button>
+  <button class="btn-cab" id="btnTema" type="button">◐ Tema</button>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true"  data-p="explorador">Explorador</button>
+  <button role="tab" aria-selected="false" data-p="derivacion">Derivación exacta</button>
+  <button role="tab" aria-selected="false" data-p="convergencia">Convergencia</button>
+  <button role="tab" aria-selected="false" data-p="banco">Banco de problemas</button>
+  <button role="tab" aria-selected="false" data-p="guia">Guía teórica</button>
+</nav>
+
+<!-- ==================================================================== -->
+<section class="panel on" id="p-explorador">
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>Función e intervalo</h2>
+      <label class="fld"><span>f(x)</span>
+        <input type="text" id="fx" value="x^2-2*x" spellcheck="false"></label>
+      <div class="row2">
+        <label class="fld"><span>a</span><input type="text" id="ia" value="0"></label>
+        <label class="fld"><span>b</span><input type="text" id="ib" value="2"></label>
+      </div>
+      <h3>Monótonas</h3>
+      <div class="presets" id="presetsMon"></div>
+      <h3>No monótonas en [a,b]</h3>
+      <div class="presets" id="presetsNoMon"></div>
+      <div id="errFn"></div>
+      <div id="estadoExacto"></div>
+    </div>
+
+    <div class="card">
+      <h2>Partición P</h2>
+      <label class="fld"><span>Familia</span>
+        <select id="tipoP">
+          <option value="regular">Regular (uniforme)</option>
+          <option value="geo">No regular · geométrica de razón r fija</option>
+          <option value="mult">No regular · multiplicativa (Adams)</option>
+          <option value="pot">No regular · potencia (i/n)^p</option>
+          <option value="rand">No regular · aleatoria</option>
+          <option value="manual">No regular · puntos escritos a mano</option>
+        </select></label>
+
+      <label class="fld" id="fldN"><span>Subintervalos n = <b id="nEti">4</b></span>
+        <input type="range" id="nSlider" min="1" max="200" value="4">
+        <div class="row2" style="margin-top:6px">
+          <input type="number" id="nNum" min="1" max="5000" value="4">
+          <button class="btn" id="btnAnim" type="button">▶ Animar n</button>
+        </div>
+        <div class="presets" id="presetsN"></div></label>
+
+      <label class="fld" id="fldR" hidden><span>Razón r</span>
+        <input type="range" id="rSlider" min="0.05" max="0.95" step="0.01" value="0.5">
+        <input type="text" id="rTexto" value="1/2" spellcheck="false" style="margin-top:6px">
+        <div class="presets" style="margin-top:6px">
+          <button type="button" data-r="1/2">1/2</button>
+          <button type="button" data-r="1/3">1/3</button>
+          <button type="button" data-r="2/3">2/3</button>
+          <button type="button" data-r="3/4">3/4</button>
+        </div></label>
+
+      <label class="fld" id="fldP" hidden><span>Exponente p = <b id="pEti">2</b></span>
+        <input type="range" id="pSlider" min="0.2" max="4" step="0.05" value="2"></label>
+
+      <label class="fld" id="fldOr" hidden><span>Los subintervalos anchos se acumulan…</span>
+        <select id="orient">
+          <option value="a">…cerca de a (decrecen hacia b)</option>
+          <option value="b">…cerca de b (crecen desde a)</option>
+        </select></label>
+
+      <label class="fld" id="fldMan" hidden><span>Puntos interiores de P (separados por comas)</span>
+        <textarea id="manual" rows="2" spellcheck="false">1/2, 3/4, 5/4</textarea></label>
+
+      <button class="btn" id="btnRand" type="button" hidden>↻ Nueva partición aleatoria</button>
+    </div>
+
+    <div class="card">
+      <h2>Etiquetas y dibujo</h2>
+      <label class="fld"><span>Etiqueta t<sub>i</sub> ∈ [x<sub>i−1</sub>, x<sub>i</sub>]</span>
+        <select id="tag">
+          <option value="izq">Extremo izquierdo</option>
+          <option value="der">Extremo derecho</option>
+          <option value="med" selected>Punto medio</option>
+          <option value="min">Donde f alcanza su mínimo (da L)</option>
+          <option value="max">Donde f alcanza su máximo (da U)</option>
+          <option value="azar">Al azar</option>
+        </select></label>
+      <label class="chk"><input type="checkbox" id="verU" checked> Suma superior U(f,P)</label>
+      <label class="chk"><input type="checkbox" id="verL" checked> Suma inferior L(f,P)</label>
+      <label class="chk"><input type="checkbox" id="verR" checked> Suma de Riemann R(f,P,t)</label>
+      <label class="chk"><input type="checkbox" id="verPts" checked> Marcar las etiquetas</label>
+      <label class="chk"><input type="checkbox" id="verRej"> Rejilla</label>
+    </div>
+
+    <div class="card">
+      <h2>Análisis de monotonía</h2>
+      <label class="chk"><input type="checkbox" id="verTramos" checked> Sombrear los tramos monótonos</label>
+      <label class="chk"><input type="checkbox" id="verCritico" checked> Resaltar los subintervalos con punto crítico</label>
+      <label class="chk"><input type="checkbox" id="verFalsa" checked> Comparar con la hipótesis m<sub>i</sub> = f(x<sub>i−1</sub>)</label>
+      <label class="chk"><input type="checkbox" id="verExacto" checked> Mostrar los valores exactos (f polinómica)</label>
+    </div>
+  </div>
+
+  <div>
+    <div class="lienzo-wrap"><canvas id="lienzo" height="470"></canvas></div>
+    <div class="leyenda">
+      <span><i style="background:var(--verde-claro);border:1px solid var(--verde)"></i>suma inferior L</span>
+      <span><i style="background:var(--verde-medio);border:1px solid var(--verde-osc)"></i>suma superior U</span>
+      <span><i style="background:transparent;border:2px solid var(--azul)"></i>suma de Riemann R</span>
+      <span><i style="background:var(--rojo)"></i>y = f(x) y puntos críticos</span>
+      <span><i style="background:var(--azul-claro);border:1px solid var(--azul)"></i>tramo creciente</span>
+      <span><i style="background:var(--ocre-claro);border:1px solid var(--ocre)"></i>tramo decreciente</span>
+    </div>
+
+    <div class="res" id="resultados"></div>
+    <div id="avisos"></div>
+    <div id="cajaExacta"></div>
+    <div id="cajaFalsa"></div>
+
+    <details id="detTabla" open>
+      <summary>Tabla de la partición</summary>
+      <div class="tabla-scroll" style="margin-top:10px"><table id="tblP"></table></div>
+      <p style="font-size:.8rem;color:var(--txt2)">Se muestran a lo sumo 60 filas. La fila
+      sombreada en rojo es un subintervalo que contiene un punto crítico: allí m<sub>i</sub>
+      o M<sub>i</sub> se alcanza en el interior, no en un extremo.</p>
+    </details>
+  </div>
+</div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-derivacion">
+  <div class="card prosa">
+    <h2>Derivación exacta con partición regular</h2>
+    <p>Reproduce, con aritmética racional exacta, la cadena completa que se escribe en el
+    tablero: partición, análisis de monotonía, identificación de m<sub>i</sub> y
+    M<sub>i</sub>, sumas notables, forma cerrada en n, U−L y paso al límite; al final
+    contrasta el resultado con el Segundo Teorema Fundamental. Admite cualquier
+    <b>polinomio de coeficientes racionales</b>; los extremos a y b también deben ser
+    racionales (se admite <span class="mat">3/2</span> o <span class="mat">-0.25</span>).</p>
+    <div class="row3" style="max-width:640px">
+      <label class="fld"><span>f(x)</span><input type="text" id="dfx" value="x^2-2*x" spellcheck="false"></label>
+      <label class="fld"><span>a</span><input type="text" id="dia" value="0"></label>
+      <label class="fld"><span>b</span><input type="text" id="dib" value="2"></label>
+    </div>
+    <div class="row3" style="max-width:640px">
+      <label class="fld"><span>n de comprobación</span><input type="number" id="dn" value="6" min="1" max="500"></label>
+      <label class="fld" style="align-self:end">
+        <button class="btn pri" id="btnDeriv" type="button" style="width:100%">Generar derivación</button></label>
+      <label class="fld" style="align-self:end">
+        <button class="btn" id="btnDerivDelExp" type="button" style="width:100%">Traer del explorador</button></label>
+    </div>
+  </div>
+  <div id="salidaDeriv"></div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-convergencia">
+  <div class="card prosa">
+    <h2>Refinamiento: ¿U−L tiende a cero?</h2>
+    <p>Repite el cálculo del explorador para n = 1, 2, 4, 8, … con <b>la misma función,
+    el mismo intervalo y la misma familia de particiones</b> que estén cargados allí.
+    Las dos columnas que hay que mirar a la vez son U−L y la norma ‖P‖: la definición
+    exige ‖P‖ → 0, y si la norma se estanca el método no aproxima la integral por
+    grande que sea n.</p>
+    <div class="row3" style="max-width:640px">
+      <label class="fld"><span>n máximo</span>
+        <select id="nMax"><option>256</option><option selected>1024</option>
+          <option>4096</option><option>16384</option></select></label>
+      <label class="fld" style="align-self:end">
+        <button class="btn pri" id="btnConv" type="button" style="width:100%">Calcular tabla</button></label>
+      <label class="chk" style="align-self:end;margin-bottom:12px">
+        <input type="checkbox" id="convExacto" checked> Columna exacta</label>
+    </div>
+  </div>
+  <div class="lienzo-wrap"><canvas id="lienzoConv" height="340"></canvas></div>
+  <div class="tabla-scroll" style="margin-top:14px"><table id="tblConv"></table></div>
+  <div id="avisoConv"></div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-banco">
+  <div class="card prosa">
+    <h2>Banco de problemas</h2>
+    <p>Los cuatro bancos del Taller 1 sin pasar por el código estudiantil, más los
+    problemas adicionales del laboratorio. Cada entrada se puede cargar en el explorador
+    o en la derivación exacta. El progreso se guarda solo en esta pestaña abierta: use
+    <b>Exportar</b> para conservarlo entre sesiones.</p>
+    <div class="presets" style="margin-bottom:8px">
+      <button class="btn" id="btnMaestra" type="button">Tabla maestra del Banco A</button>
+      <button class="btn" id="btnExportar" type="button">Exportar progreso</button>
+      <button class="btn" id="btnImportar" type="button">Importar progreso</button>
+      <input type="file" id="ficheroProg" accept=".json,application/json" hidden>
+    </div>
+    <div id="avisoBanco"></div>
+  </div>
+  <div id="salidaMaestra"></div>
+  <div id="salidaBanco"></div>
+</section>
+
+<!-- ==================================================================== -->
+<section class="panel" id="p-guia">
+  <div class="card prosa" id="guiaTexto"></div>
+</section>
+
+<!-- ==================================================================== -->
+<div id="slides" hidden>
+  <div class="lam" id="lamCuerpo"></div>
+  <div class="barra">
+    <button class="btn" id="slAnt" type="button">← Anterior</button>
+    <button class="btn" id="slSig" type="button">Siguiente →</button>
+    <span id="slPos"></span>
+    <div class="spacer"></div>
+    <span style="font-size:.78rem">← → avanzan · Inicio/Fin · F pantalla completa · Esc salir</span>
+    <button class="btn" id="slSalir" type="button">Salir</button>
+  </div>
+  <div class="progreso" id="slBarra" style="width:0"></div>
+</div>
+
+<footer>
+  Laboratorio interno · Jorge A. Rojas G. · Escuela de Matemáticas, Universidad Industrial de Santander<br>
+  Página autocontenida, sin librerías externas ni conexión a la red. Aritmética exacta con BigInt.
+</footer>
+
+<script>
